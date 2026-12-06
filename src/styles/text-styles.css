@@ -1,0 +1,203 @@
+/* The 21 FigCraft text styles as classes: .text-<group>-<name>, e.g. .text-heading-h3.
+ * Sizes bound to --type-* follow the Layout mode; tracking = FigCraft percent / 100 em. */
+
+/* Display/Name: HENRIK HOPPE in the hero */
+.text-display-name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--type-name);
+  line-height: var(--type-name-lh);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Display/Title: APPLICATION DEVELOPER */
+.text-display-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--type-title);
+  line-height: var(--type-title-lh);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Display/Section: Section titles */
+.text-display-section {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--type-section);
+  line-height: var(--type-section-lh);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Display/Footer: MORE / GITHUB.COM/STEVIASOURCE */
+.text-display-footer {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--type-footer);
+  line-height: var(--type-footer-lh);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Heading/H3: Card titles, HELLO, */
+.text-heading-h3 {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--type-h3);
+  line-height: var(--type-h3-lh);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Heading/Cell: Cell headings: CONTACT, SKILLS & TOOLS */
+.text-heading-cell {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Mono/Index: Section index ( 01 ) */
+.text-mono-index {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--type-h3);
+  line-height: var(--type-h3-lh);
+  letter-spacing: 0;
+}
+
+/* Label/Caps: Labels: MAIL, FRONTEND */
+.text-label-caps {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Mono/Value: Contact values, // skill lines, interests */
+.text-mono-value {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+/* Mono/Date: Dates, indices, meta */
+.text-mono-date {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+/* Mono/Skill: // skill lines on ink */
+.text-mono-skill {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--type-skill);
+  line-height: var(--type-skill-lh);
+  letter-spacing: 0;
+}
+
+/* Body/L: Intro and about text */
+.text-body-l {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--type-body-l);
+  line-height: var(--type-body-l-lh);
+  letter-spacing: 0;
+}
+
+/* Body/M: Card text, bullets */
+.text-body-m {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--type-body-m);
+  line-height: var(--type-body-m-lh);
+  letter-spacing: 0;
+}
+
+/* Body/S: Small print, details */
+.text-body-s {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 23px;
+  letter-spacing: 0;
+}
+
+/* Body/Strong: Roles, list titles */
+.text-body-strong {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--type-strong);
+  line-height: var(--type-strong-lh);
+  letter-spacing: 0;
+}
+
+/* UI/Button: Button L label */
+.text-ui-button {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* UI/Button S: Button S label */
+.text-ui-button-s {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* UI/Tag: Tags and pills */
+.text-ui-tag {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* UI/Nav: Navigation, meta lines */
+.text-ui-nav {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* UI/Link: Text links */
+.text-ui-link {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* UI/Tile: Skill tiles */
+.text-ui-tile {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: 0;
+}

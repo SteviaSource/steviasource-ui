@@ -1,0 +1,31 @@
+/* Story layouts for the media parts (the website positions them in its own ProjectMedia). */
+.media-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* Two phones, 34.5 % of the media width, the second one lower (FigCraft media.phones). */
+.media-phones {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4.6cqw;
+  height: 100%;
+  padding-top: calc(var(--size-media) * 0.15);
+  box-sizing: border-box;
+}
+.media-phones__phone {
+  flex: none;
+  width: 34.5cqw;
+}
+.media-phones__phone--low {
+  margin-top: calc(var(--size-media) * 0.08);
+}
+/* Terminal with 24 px margins at 434 px (FigCraft media.terminal). */
+.media-term {
+  padding: calc(var(--size-media) * 0.1) 5.53cqw 0;
+}

@@ -1,0 +1,197 @@
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Demo content used in the cell stories (not part of the library). */
+.demo-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.demo-cell__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--color-grey-500);
+}
+.stv-cell--ink .demo-cell__top {
+  color: var(--color-grey-300);
+}
+.demo-cell__text {
+  margin: 0;
+  color: var(--color-grey-700);
+}
+.demo-cell__text--ink,
+.stv-cell--ink .demo-cell__text {
+  color: var(--color-grey-300);
+}
+.demo-note {
+  margin-top: 8px;
+  color: var(--color-grey-500);
+}
+.demo-note--ink {
+  color: var(--color-grey-300);
+}
+
+/* Cell matrix: 3 × 320 px cells with 184 px rows, like the FigCraft set;
+ * columns shrink to 220 px when the canvas is narrower, then it scrolls. */
+.cell-matrix {
+  container-type: inline-size;
+  overflow-x: auto;
+  --cm-label: clamp(96px, 16cqw, 210px);
+  --cm-gap: 20px;
+  --cm-col: max(220px, min(320px, (100cqw - var(--cm-label) - var(--cm-gap) - 8px) / 3));
+}
+.cell-matrix__head {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cm-col));
+  gap: 2px;
+  margin-left: calc(var(--cm-label) + var(--cm-gap) + 2px);
+  margin-bottom: 12px;
+  color: var(--color-grey-500);
+  height: 28px;
+  align-items: center;
+}
+.cell-matrix__body {
+  display: flex;
+  gap: var(--cm-gap);
+  width: max-content;
+}
+.cell-matrix__labels {
+  width: var(--cm-label);
+  flex: none;
+  display: grid;
+  grid-template-rows: repeat(2, 184px);
+  padding-top: 2px;
+  gap: 2px;
+  color: var(--color-grey-500);
+  align-items: center;
+}
+.cell-matrix__sheet.stv-sheet {
+  grid-template-columns: repeat(3, var(--cm-col));
+  grid-auto-rows: 184px;
+}
+@media (max-width: 767.98px) {
+  .cell-matrix { --cm-label: 96px; --cm-gap: 12px; }
+}
+
+/* Docs pages in the brand (colours and fonts come from docsTheme in theme.ts):
+ * Fira Sans for text, Hack for headings and code, grey code chips, no blue. */
+.sbdocs.sbdocs-wrapper {
+  background: var(--color-paper);
+}
+.sbdocs .sbdocs-content {
+  color: var(--color-body);
+  font-family: var(--font-sans);
+}
+.sbdocs .sbdocs-title,
+.sbdocs .sbdocs-h1,
+.sbdocs .sbdocs-h2,
+.sbdocs .sbdocs-h3,
+.sbdocs .sbdocs-h4 {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-ink);
+  letter-spacing: 0;
+}
+.sbdocs .sbdocs-title {
+  text-transform: uppercase;
+}
+.sbdocs .sbdocs-h3 {
+  text-transform: uppercase;
+  font-size: 18px;
+}
+.sbdocs .sbdocs-p,
+.sbdocs .sbdocs-li {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--color-body);
+}
+.sbdocs .sbdocs-a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sbdocs :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--color-ink);
+  background: var(--color-grey-100);
+  border: 1px solid var(--color-grey-200);
+  border-radius: 0;
+  padding: 1px 5px;
+}
+.sbdocs input[type='radio'],
+.sbdocs input[type='checkbox'] {
+  accent-color: var(--color-ink);
+}
+
+/* One card at its real width: a one-column sheet as wide as a desktop column (434 px + lines). */
+.demo-one-column {
+  max-width: calc(var(--size-column) + 2 * var(--size-line));
+}
+
+/* A forced desktop nav keeps its 1024 px minimum (the breakpoint) and scrolls sideways in narrow canvases. */
+.demo-nav-scroll {
+  overflow-x: auto;
+}
+.demo-nav-scroll > .stv-nav--desktop {
+  min-width: 1024px;
+}
+
+/* StvSTLCard stories: the rest of the case study row, as in the FigCraft board. */
+.stv-cell.stl-demo-rest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  background: var(--color-grey-100);
+  color: var(--color-grey-500);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* StvSTLMedia states: three media boxes (card media size) with a label each. */
+.stl-media-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+.stl-media-states figure {
+  margin: 0;
+}
+.stl-media-box {
+  height: var(--size-media);
+}
+.stl-media-states figcaption {
+  margin-top: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.stl-media-spacer {
+  min-height: 160vh;
+  margin: 0;
+}
+
+/* StvAnimatedHeading stories: a cell like the hero's greeting, with text below that must not move. */
+.ah-demo {
+  max-width: 540px;
+  padding: var(--space-cell-lg);
+  border: var(--size-line) solid var(--color-ink);
+}
+.ah-demo__heading {
+  margin: 0;
+}
+.ah-demo__text {
+  margin: 20px 0 0;
+}

@@ -1,0 +1,19 @@
+<!-- Brand fonts for the Storybook UI (theme in .storybook/theme.ts). -->
+<style>
+  @font-face { font-family: 'Hack'; font-weight: 400; font-display: swap; src: url('./brand-fonts/hack/hack-regular.woff2') format('woff2'); }
+  @font-face { font-family: 'Hack'; font-weight: 700; font-display: swap; src: url('./brand-fonts/hack/hack-bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Fira Sans'; font-weight: 400; font-display: swap; src: url('./brand-fonts/fira-sans/fira-sans-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Fira Sans'; font-weight: 600; font-display: swap; src: url('./brand-fonts/fira-sans/fira-sans-latin-600-normal.woff2') format('woff2'); }
+</style>
+<style>
+  /* Sidebar icons in greys instead of Storybook's teal (story) and orange (docs); selected rows stay paper on ink. */
+  #storybook-explorer-tree [data-nodetype='story']:not([aria-selected='true']) svg,
+  #storybook-explorer-tree [data-nodetype='document']:not([aria-selected='true']) svg {
+    color: #686868 !important;
+  }
+  /* Native radios and checkboxes in the addon panel: ink, not the browser's blue. */
+  input[type='radio'],
+  input[type='checkbox'] {
+    accent-color: #0A0A0A;
+  }
+</style>

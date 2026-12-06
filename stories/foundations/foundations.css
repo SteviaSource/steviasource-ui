@@ -1,0 +1,68 @@
+/* Layout helpers for the Foundations stories (not part of the library). */
+.fd-stack { display: flex; flex-direction: column; }
+.fd-gap-4 { gap: var(--space-4); }
+.fd-gap-8 { gap: var(--space-8); }
+.fd-gap-12 { gap: var(--space-12); }
+.fd-gap-16 { gap: var(--space-16); }
+.fd-gap-20 { gap: var(--space-20); }
+.fd-h { margin: 0; }
+.fd-p { margin: 0; }
+.fd-grey { color: var(--color-grey-500); }
+.fd-grey-700 { color: var(--color-grey-700); }
+.fd-grey-300 { color: var(--color-grey-300); }
+.fd-row-between { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+.fd-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr)); gap: 14px; min-width: 0; }
+/* min-width 0 and anywhere-wrapping: long mono tokens (--color-line-on-ink) must not widen a column past the sheet. */
+.fd-swatch { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.fd-swatch figcaption { display: flex; flex-direction: column; gap: 2px; }
+.fd-swatch__chip { height: 96px; box-shadow: inset 0 0 0 1px var(--color-grey-200); }
+
+.fd-table-wrap { overflow-x: auto; }
+.fd-table { width: 100%; min-width: 680px; border-collapse: collapse; }
+.fd-table th { text-align: left; font-weight: 400; color: var(--color-grey-500); }
+.fd-table th,
+.fd-table td { padding: 11px 20px 11px 0; border-bottom: var(--border-hairline) solid var(--color-grey-200); vertical-align: baseline; }
+.fd-mini { display: inline-block; width: 28px; height: 16px; box-shadow: inset 0 0 0 1px var(--color-grey-200); vertical-align: middle; }
+
+.fd-family-head { display: flex; align-items: flex-end; gap: 28px; }
+.fd-aa { font-size: 96px; line-height: 96px; color: var(--color-ink); }
+.fd-family-head .fd-stack { padding-bottom: 10px; }
+.fd-alphabet { font-size: 15px; line-height: 24px; color: var(--color-grey-700); white-space: pre-line; }
+.fd-type-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+.fd-style { display: flex; flex-direction: column; gap: 6px; padding: 16px 0 18px; border-bottom: var(--border-hairline) solid var(--color-grey-200); min-width: 0; }
+.fd-style > div:nth-child(2) { overflow-wrap: anywhere; }
+.fd-style__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+
+.fd-space { display: flex; align-items: center; gap: 16px; }
+.fd-space__token { width: 96px; flex: none; }
+.fd-space__bar { height: 12px; background: var(--color-ink); }
+
+.fd-shapes { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; }
+.fd-shape { box-sizing: border-box; border: 2px solid var(--color-ink); background: var(--color-paper); }
+.fd-line { display: block; background: var(--color-ink); }
+
+.fd-demo { display: flex; flex-direction: column; gap: 8px; min-height: 68px; }
+.fd-flush { margin-top: calc(-1 * var(--space-head) - var(--size-line)); }
+.fd-rule { display: flex; gap: 12px; align-items: baseline; }
+.fd-code { margin: 0; padding: 16px; background: var(--color-grey-100); font-family: var(--font-mono); font-size: 12px; line-height: 19px; color: var(--color-ink); overflow-x: auto; }
+.fd-mobile-demo { display: flex; flex-direction: column; gap: 1.5px; padding: 1.5px; background: var(--color-ink); max-width: 358px; }
+.fd-mobile-demo__cell { background: var(--color-paper); padding: 16px; min-height: 32px; }
+.fd-mobile-demo__cell--ink { background: var(--color-ink); color: var(--color-paper); }
+
+@media (max-width: 767.98px) {
+  .fd-type-cols { grid-template-columns: minmax(0, 1fr); }
+  .fd-family-head { gap: 20px; }
+  .fd-aa { font-size: 72px; line-height: 72px; }
+}
+
+.fd-board-head { display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
+.fd-kicker { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.fd-wordmark { display: flex; align-items: center; gap: 12px; }
+.fd-wordmark::before { content: ''; width: 12px; height: 12px; background: var(--color-ink); }
+/* "FOUNDATIONS" in Hack is 6.6 em wide: scale it to the canvas, up to --type-name (136 px). */
+.fd-board-head .text-display-name { font-size: min(var(--type-name), 15cqw); line-height: 1; }
+.fd-intro { margin: 0; max-width: 900px; color: var(--color-body); }
+/* The 136 px Display/Name sample ("Henrik", 3.6 em in Hack) scales to its column instead of breaking. */
+.fd-style { container-type: inline-size; }
+.fd-style .text-display-name { font-size: min(var(--type-name), 26cqw); line-height: 1; }

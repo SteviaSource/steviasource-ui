@@ -1,0 +1,116 @@
+/* Helpers used by the components. */
+
+/* Visually hidden, still read by screen readers. */
+.stv-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Card link (stretched link): a whole card opens its one primary link.
+   Put .stv-card-link on the card and .stv-card-link__target on its one real <a>. The link's ::after covers the
+   card, so a click, middle click or long press anywhere opens it, and the link stays the only tab stop (its own
+   focus ring, the card gets the hover wash on keyboard focus too). Other links and buttons in the card stay
+   clickable on their own above the overlay (position: relative; z-index: 2; give an absolutely positioned control
+   its own z-index above 1). Trade-off: text in the card can't be selected with the mouse.
+   The wash and the press only show while the target itself is hovered / pressed, so hovering a second link in
+   the card does not light up the card. */
+.stv-card-link {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stv-card-link__target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.stv-card-link :is(a[href], button, input, select, textarea, summary):not(.stv-card-link__target) {
+  position: relative;
+  z-index: 2;
+}
+/* The target never transforms (a transform would make it the overlay's containing block mid-press). */
+.stv-card-link .stv-card-link__target.stv-card-link__target {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stv-card-link:has(.stv-card-link__target:hover) {
+    background: var(--_wash, var(--color-state-hover));
+  }
+}
+.stv-card-link:has(.stv-card-link__target:focus-visible) {
+  background: var(--_wash, var(--color-state-hover));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stv-card-link {
+    transition: transform var(--duration-press) var(--ease-out);
+  }
+  .stv-card-link:has(.stv-card-link__target:active) {
+    transform: scale(var(--scale-press-card));
+  }
+}
+
+/* Scroll reveal (vStvReveal): only JavaScript sets these attributes, and only on items below the fold, so nothing is
+   hidden without JS, with reduced motion, for a hash jump or above the fold. Opacity + transform only: no layout
+   shift. data-stv-reveal="inner" animates the item's children instead of the item (cells on an ink sheet: the
+   grid lines stay put and only the content arrives). */
+[data-stv-reveal='hidden']:not([data-stv-reveal-inner]),
+[data-stv-reveal='hidden'][data-stv-reveal-inner] > * {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance));
+}
+[data-stv-reveal='shown']:not([data-stv-reveal-inner]),
+[data-stv-reveal='shown'][data-stv-reveal-inner] > * {
+  transition:
+    opacity var(--duration-reveal) var(--ease-out) var(--stv-reveal-delay, 0ms),
+    transform var(--duration-reveal) var(--ease-out) var(--stv-reveal-delay, 0ms);
+}
+@media print {
+  [data-stv-reveal='hidden']:not([data-stv-reveal-inner]),
+  [data-stv-reveal='hidden'][data-stv-reveal-inner] > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page container: the content width (--size-container) with the gutters, centred; the whole width below 768 px. */
+.stv-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--size-container) + 2 * var(--space-gutter));
+  margin-inline: auto;
+  padding-inline: var(--space-gutter);
+}
+@media (max-width: 767.98px) {
+  .stv-container {
+    max-width: none;
+  }
+}
+
+/* Text colours (the text styles .text-* set size and weight, these the colour). On paper: ink (default), body,
+   grey-700 (secondary), grey-500 (meta, labels); on ink: paper, grey-300 (secondary), grey-500 (muted). */
+.stv-color-ink {
+  color: var(--color-ink);
+}
+.stv-color-body {
+  color: var(--color-body);
+}
+.stv-color-grey-700 {
+  color: var(--color-grey-700);
+}
+.stv-color-grey-500 {
+  color: var(--color-grey-500);
+}
+.stv-color-grey-300 {
+  color: var(--color-grey-300);
+}
+.stv-color-paper {
+  color: var(--color-paper);
+}
