@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 const base = process.argv[2] ?? 'http://localhost:6006'
 const stories = [
   'components-stvbutton--playground', 'components-stvbutton--secondary', 'components-stvbutton--text',
-  'components-stvbutton--on-ink', 'components-stvbadge--filter', 'components-stvlink--playground',
+  'components-stvbutton--on-ink', 'components-stvslider--playground', 'components-stvbadge--filter', 'components-stvlink--playground',
   'components-stvgridcell--link-cell', 'components-stvpager--playground', 'components-stvlabelvaluepair--all-states',
   'components-stvbreadcrumb--playground', 'components-stvctacell--all-states',
 ]
@@ -29,7 +29,7 @@ for (const id of stories) {
     if (!r.outline.startsWith('solid 2px')) { failures++; console.log('NO RING', id, r) }
   }
   // Mouse: click the first control, then the ring must not show.
-  const first = page.locator('#storybook-root').locator('button, a').first()
+  const first = page.locator('#storybook-root').locator('button, a, input').first()
   await first.click()
   const m = await page.evaluate(ring)
   const mouseRing = m.outline.startsWith('solid')

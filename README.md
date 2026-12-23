@@ -19,7 +19,7 @@
 
 ## Highlights
 
-- **34 components** for a portfolio site, from `StvButton` to `StvCard`, `StvNavBar`, `StvCarousel`, the 3D `StvSTLViewer` and page building blocks such as `StvSection`, `StvPageTitle` and `StvMediaBand`.
+- **35 components** for a portfolio site, from `StvButton` to `StvCard`, `StvNavBar`, `StvCarousel`, the 3D `StvSTLViewer` and page building blocks such as `StvSection`, `StvPageTitle` and `StvMediaBand`.
 - **Design tokens as CSS variables** with the same names as the FigCraft variables (`--color-ink`, `--space-cell`, `--type-h3` …), plus 21 text-style classes.
 - **Responsive by default.** Layout tokens switch at 768 px and display sizes scale fluidly. Nav and footer use container queries.
 - **Accessible.** Visible focus rings on keyboard use only, real links and buttons, ARIA where it is needed, and support for reduced motion. Playwright scripts check all of this.
@@ -33,7 +33,7 @@
 
 | Group | Components |
 | --- | --- |
-| **Basics** | `StvButton` · `StvBadge` · `StvLink` · `StvBullet` · `StvBadgeList` · `StvStatus` · `StvDivider` · `StvAnimatedHeading` |
+| **Basics** | `StvButton` · `StvSlider` · `StvBadge` · `StvLink` · `StvBullet` · `StvBadgeList` · `StvStatus` · `StvDivider` · `StvAnimatedHeading` |
 | **Layout** | `StvGrid` · `StvGridCell` · `StvHeader` · `StvSection` · `StvCtaCell` |
 | **Page** | `StvNavBar` · `StvFooter` · `StvPager` · `StvSkipLink` · `StvBreadcrumb` · `StvPageTitle` |
 | **Projects** | `StvCard` · `StvPhoneFrame` · `StvCarousel` · `StvTerminal` · `StvSTLViewer` · `StvSTLCard` · `StvSTLMedia` · `StvMediaBand` · `StvProcess` · `StvProcessStep` |
