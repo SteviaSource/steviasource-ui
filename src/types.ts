@@ -141,6 +141,68 @@ export interface StvSTLCardLabels extends StvSTLViewerLabels {
   cardHint: string
 }
 
+/** StvPrintViewer: the two sides of a printed piece. */
+export type StvPrintSide = 'front' | 'back'
+
+/** One cell of StvPrintViewer's caption row. */
+export interface StvPrintFact {
+  label: string
+  value: string
+}
+
+/** One printed, two-sided piece of a StvPrintViewer. */
+export interface StvPrintItem {
+  /** Tab, caption and text alternative ("Voucher"). */
+  name: string
+  /** Image URL of each side, both in the piece's proportions and upright. */
+  front: string
+  back: string
+  /** Format in mm; all pieces are shown to the same scale. */
+  width: number
+  height: number
+  /** What each side shows, for screen readers; defaults to "Voucher, front" and "Voucher, back". */
+  frontAlt?: string
+  backAlt?: string
+  /** Replaces the caption row while this piece is active; default: piece, format and sides. */
+  facts?: StvPrintFact[]
+}
+
+/** Every built-in string of StvPrintViewer, with English defaults in `stvPrintViewerLabels`. Pass a partial object to translate. */
+export interface StvPrintViewerLabels {
+  /** Accessible name of the stage; `{names}` lists the pieces. */
+  stage: string
+  /** Screen-reader help of the stage; the second sentence only with more than one piece. */
+  stageHelp: string
+  stageHelpPieces: string
+  /** Text alternatives of an item without its own; `{name}` is replaced. */
+  frontAlt: string
+  backAlt: string
+  controls: string
+  /** Name of the group of tabs, and its tooltip. */
+  pieces: string
+  choosePiece: string
+  reset: string
+  autoRotate: string
+  front: string
+  back: string
+  turnOver: string
+  fullscreen: string
+  exitFullscreen: string
+  /** Caption row. */
+  piece: string
+  format: string
+  sides: string
+  frontAndBack: string
+  /** Hint: ( DRAG ) TURN ( CLICK ) TURN OVER, on touch ( SWIPE ) TURN. */
+  drag: string
+  turn: string
+  click: string
+  swipe: string
+  /** Keyboard legend on focus: ( ← → ↑ ↓ ) TURN ( ENTER ) TURN OVER ( 1 2 ) PIECE ( 0 ) RESET. */
+  enterKey: string
+  resetShort: string
+}
+
 /** StvStatus / StvProcessStep: a part that works now, or one still to come. */
 export type StvStatusValue = 'running' | 'planned'
 
