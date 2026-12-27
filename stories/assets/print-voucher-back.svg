@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 105" width="592" height="420">
+<rect width="148" height="105" fill="#f4efe4"/>
+<path d="M74 12v81" stroke="#22302e" stroke-width=".25" opacity=".5"/>
+<text x="10" y="21" font-family="Georgia, serif" font-size="8.5" fill="#22302e">How it works</text>
+<g font-family="Helvetica, Arial, sans-serif" font-size="3.5" fill="#22302e"><text x="10" y="34">1   Bring this card to the shop.</text><text x="10" y="42">2   Choose something to read.</text><text x="10" y="50">3   Any balance stays on the card.</text></g>
+<text x="10" y="74" font-family="Helvetica, Arial, sans-serif" font-size="3.5" font-weight="700" fill="#22302e">Open</text>
+<text x="10" y="80" font-family="Helvetica, Arial, sans-serif" font-size="3.5" fill="#22302e">Tuesday to Saturday, 10 to 18</text>
+<g transform="translate(10 86) scale(0.4)"><path d="M0 14h22l-4 6H4z" fill="#1f4a45"/><path d="M10 0v12H1z" fill="#d98a3d"/><path d="M12 3v9h7z" fill="#1f4a45"/></g>
+<rect x="116" y="12" width="20" height="25" fill="#1f4a45"/>
+<g transform="translate(119.5 18) scale(0.6)"><path d="M0 14h22l-4 6H4z" fill="#f4efe4"/><path d="M10 0v12H1z" fill="#d98a3d"/><path d="M12 3v9h7z" fill="#f4efe4"/></g>
+<text x="84" y="58" font-family="Georgia, serif" font-size="6" font-style="italic" fill="#1f4a45">Little Harbour Books</text>
+<g font-family="Helvetica, Arial, sans-serif" font-size="3.5" fill="#22302e"><text x="84" y="67">1 Example Quay</text><text x="84" y="73">Sampletown</text><text x="84" y="83">books.example</text></g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85 55" width="340" height="220">
+<rect width="85" height="55" fill="#f4efe4"/>
+<rect width="3" height="55" fill="#d98a3d"/>
+<text x="10" y="17" font-family="Georgia, serif" font-size="7" fill="#22302e">Robin Sample</text>
+<text x="10" y="22.5" font-family="Helvetica, Arial, sans-serif" font-size="3.1" fill="#1f4a45">Bookseller</text>
+<g font-family="Helvetica, Arial, sans-serif" font-size="3.1" fill="#22302e"><text x="10" y="36">1 Example Quay, Sampletown</text><text x="10" y="41">robin@books.example</text><text x="10" y="46">books.example</text></g>
+<g transform="translate(65 37) scale(0.5)"><path d="M0 14h22l-4 6H4z" fill="#1f4a45"/><path d="M10 0v12H1z" fill="#d98a3d"/><path d="M12 3v9h7z" fill="#1f4a45"/></g>
+</svg>

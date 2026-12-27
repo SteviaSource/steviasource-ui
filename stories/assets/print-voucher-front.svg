@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 105" width="592" height="420">
+<rect width="148" height="105" fill="#f4efe4"/>
+<rect x="92" width="56" height="105" fill="#1f4a45"/>
+<circle cx="120" cy="38" r="15" fill="#d98a3d"/>
+<path d="M92 68q7-5 14 0t14 0 14 0 14 0v37H92z" fill="#2f6d65"/>
+<path d="M92 80q7-5 14 0t14 0 14 0 14 0v25H92z" fill="#173935"/>
+<g transform="translate(106 47) scale(1.25)"><path d="M0 14h22l-4 6H4z" fill="#f4efe4"/><path d="M10 0v12H1z" fill="#ffffff"/><path d="M12 3v9h7z" fill="#f4efe4"/></g>
+<g transform="translate(10 9) scale(0.4)"><path d="M0 14h22l-4 6H4z" fill="#1f4a45"/><path d="M10 0v12H1z" fill="#d98a3d"/><path d="M12 3v9h7z" fill="#1f4a45"/></g>
+<text x="22" y="15.5" font-family="Helvetica, Arial, sans-serif" font-size="4.4" font-weight="700" fill="#22302e">Little Harbour Books</text>
+<text x="10" y="41" font-family="Georgia, serif" font-size="17" fill="#22302e">Voucher</text>
+<text x="10" y="50" font-family="Georgia, serif" font-size="6" font-style="italic" fill="#1f4a45">for a good long read</text>
+<g font-family="Georgia, serif" font-size="4.6" font-style="italic" fill="#22302e"><text x="10" y="68">For</text><text x="10" y="79">Worth</text><text x="51" y="79">No.</text></g>
+<path d="M18 68.5h64M24 79.5h24M59 79.5h23" stroke="#22302e" stroke-width=".25"/>
+<text x="10" y="92" font-family="Helvetica, Arial, sans-serif" font-size="3.2" fill="#22302e">Books, maps and stationery. Valid for three years.</text>
+</svg>
