@@ -1,0 +1,285 @@
+/* Shared by the viewers (StvSTLViewer, StvPrintViewer): the ink sheet, stage, focus ring, hints, toolbar, tooltips and
+   caption row. Internal: each component adds its own classes (.stv-stl__*, .stv-print__*) to the same elements. */
+
+/* The stage and the caption row sit in an ink sheet (2 px lines, 1.5 on mobile), like a StvGrid. */
+.stv-viewer {
+  --_inset: 20px;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--size-line);
+  min-width: 0;
+  margin: 0;
+  padding: var(--size-line);
+  background: var(--color-ink);
+  container: stv-viewer / inline-size;
+}
+.stv-viewer__stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  container: stv-viewer-stage / inline-size;
+}
+@media (max-width: 767.98px) {
+  .stv-viewer {
+    --_inset: 12px;
+  }
+}
+.stv-viewer__stage.is-fullscreen {
+  --_inset: 20px;
+  width: 100%;
+  height: 100%;
+}
+.stv-viewer__stage.is-pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: auto;
+  height: auto;
+}
+
+/* The stage's one tab stop; the focus ring is drawn inside, like a link cell. */
+.stv-viewer__focus {
+  position: absolute;
+  inset: 0;
+}
+.stv-viewer__focus:focus {
+  outline: none;
+}
+.stv-viewer__focus:focus-visible {
+  outline: var(--border-focus) solid var(--color-state-focus-on-ink);
+  outline-offset: -4px;
+}
+
+/* Hint (top left) and keyboard legend: UI/Nav, keys and brackets grey, actions light. */
+.stv-viewer__hint,
+.stv-viewer__keys {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  max-width: calc(100% - 2 * var(--_inset));
+  margin: 0;
+  color: var(--color-grey-300);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.stv-viewer__hint {
+  top: var(--_inset);
+  left: var(--_inset);
+}
+.stv-viewer__hint-set {
+  display: contents;
+}
+.stv-viewer__hint-set--touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .stv-viewer__hint-set--pointer {
+    display: none;
+  }
+  .stv-viewer__hint-set--touch {
+    display: contents;
+  }
+}
+.stv-viewer__key {
+  color: var(--color-grey-500);
+}
+.stv-viewer__keys {
+  bottom: var(--_inset);
+  left: var(--_inset);
+  display: none;
+}
+/* Only where it fits next to the toolbar. */
+@container stv-viewer-stage (min-width: 680px) {
+  .stv-viewer__focus:focus-visible ~ .stv-viewer__keys {
+    display: flex;
+  }
+  .stv-viewer__focus:focus-visible ~ .stv-viewer__hint {
+    display: none;
+  }
+}
+
+/* Toolbar: one strip bottom right, drawn like a tiny grid sheet: 44 px cells, 1.5 px rules on ink. */
+.stv-viewer__toolbar {
+  position: absolute;
+  right: var(--_inset);
+  bottom: var(--_inset);
+  z-index: 3;
+  display: flex;
+  border: var(--border-tag) solid var(--color-line-on-ink);
+  background: var(--color-ink);
+}
+.stv-viewer__segment {
+  position: relative;
+  display: flex;
+}
+.stv-viewer__tool {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: var(--border-tag) solid var(--color-line-on-ink);
+  border-radius: var(--radius-none);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stv-viewer__tool--last {
+  border-right: 0;
+}
+.stv-viewer__tool--text {
+  padding: 0 16px;
+  min-width: 72px;
+}
+.stv-viewer__tool svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stv-viewer__tool:hover:not(:disabled) {
+    background: var(--color-state-hover-on-ink);
+  }
+}
+.stv-viewer__tool.is-on,
+.stv-viewer__tool.is-on:hover:not(:disabled) {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.stv-viewer__tool:focus {
+  outline: none;
+}
+.stv-viewer__tool:focus-visible {
+  z-index: 1;
+  outline: var(--border-focus) solid var(--color-state-focus-on-ink);
+  outline-offset: -4px;
+}
+.stv-viewer__tool.is-on:focus-visible {
+  outline-color: var(--color-state-focus);
+}
+.stv-viewer__tool:disabled {
+  color: var(--color-grey-500);
+  cursor: default;
+}
+.stv-viewer__tool.is-on:disabled {
+  background: var(--color-ink);
+  color: var(--color-grey-500);
+}
+
+/* Tooltip: name + key on paper, above the control; on hover (fine pointers, after a short wait) and keyboard focus. */
+.stv-viewer__tip {
+  position: absolute;
+  bottom: calc(100% + var(--border-tag) + 8px);
+  left: calc(-1 * var(--border-tag));
+  z-index: 2;
+  padding: 5px 8px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.stv-viewer__tool--last .stv-viewer__tip {
+  left: auto;
+  right: calc(-1 * var(--border-tag));
+}
+.stv-viewer__tip kbd {
+  margin-left: 6px;
+  color: var(--color-grey-500);
+  font: inherit;
+  font-weight: 400;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stv-viewer__tool:hover:not(:disabled) > .stv-viewer__tip,
+  .stv-viewer__segment:hover:has(.stv-viewer__tool:not(:disabled)) > .stv-viewer__tip {
+    visibility: visible;
+    transition: visibility 0s 400ms;
+  }
+}
+.stv-viewer__tool:focus-visible > .stv-viewer__tip,
+.stv-viewer__segment:has(.stv-viewer__tool:focus-visible) > .stv-viewer__tip {
+  visibility: visible;
+}
+/* One tooltip at a time: the hovered control's wins over the focused one's. */
+@media (hover: hover) and (pointer: fine) {
+  .stv-viewer__toolbar:has(.stv-viewer__tool:hover:not(:disabled)) .stv-viewer__tool:focus-visible:not(:hover) > .stv-viewer__tip,
+  .stv-viewer__toolbar:has(.stv-viewer__tool:hover:not(:disabled)) .stv-viewer__segment:not(:hover):has(.stv-viewer__tool:focus-visible) > .stv-viewer__tip {
+    visibility: hidden;
+  }
+}
+
+/* Caption row: three paper cells in the sheet (StvSTLViewer: file, bounding box, mesh). */
+.stv-viewer__caption {
+  min-width: 0;
+}
+.stv-viewer__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--size-line);
+  margin: 0;
+}
+.stv-viewer__fact {
+  min-width: 0;
+  padding: 24px var(--space-cell);
+  background: var(--color-paper);
+}
+.stv-viewer__fact dt {
+  margin: 0 0 6px;
+  color: var(--color-grey-500);
+}
+.stv-viewer__fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 0;
+  color: var(--color-ink);
+}
+
+/* Narrow (mobile, one column): one paper cell, label left and value right, hairlines between the rows. */
+@container stv-viewer (max-width: 600px) {
+  .stv-viewer__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 8px var(--space-cell);
+    background: var(--color-paper);
+  }
+  .stv-viewer__fact {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 10px 0;
+  }
+  .stv-viewer__fact + .stv-viewer__fact {
+    border-top: var(--border-hairline) solid var(--color-grey-200);
+  }
+  .stv-viewer__fact dt {
+    margin: 0;
+  }
+  .stv-viewer__fact dd {
+    justify-content: flex-end;
+    gap: 0;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: right;
+  }
+}

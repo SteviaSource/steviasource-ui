@@ -2,7 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import StvButton from './StvButton.vue'
 import StvLink from './StvLink.vue'
+import ViewerIcon from '../viewer/ViewerIcon.vue'
 import { fill, formatCount, formatMb, formatSize, stvSTLViewerLabels } from '../stl/labels'
+import { useViewerFullscreen } from '../viewer/fullscreen'
 import type { InteractionKind, StlScene, ViewState } from '../stl/scene'
 import type { StvSTLMode, StvSTLStats, StvSTLVariant, StvSTLViewerLabels } from '../types'
 
@@ -229,49 +231,11 @@ watch(autoRotate, (on) => {
 watch(() => props.src, () => started && start())
 
 // ---- fullscreen --------------------------------------------------------------------------------------------
-const nativeFs = ref(false)
-const pseudoFs = ref(false)
-const isFullscreen = computed(() => nativeFs.value || pseudoFs.value)
-async function enterFullscreen() {
-  const el = stage.value
-  if (!el || isFullscreen.value) return
-  if (document.fullscreenEnabled && el.requestFullscreen) {
-    try {
-      await el.requestFullscreen()
-      return
-    } catch {
-      /* fall back below */
-    }
-  }
-  pseudoFs.value = true
-  document.documentElement.style.overflow = 'hidden'
-}
-async function exitFullscreen() {
-  if (pseudoFs.value) {
-    pseudoFs.value = false
-    document.documentElement.style.overflow = ''
-    fsButton.value?.focus()
-  } else if (document.fullscreenElement) {
-    await document.exitFullscreen()
-  }
-}
-const toggleFullscreen = () => (isFullscreen.value ? exitFullscreen() : enterFullscreen())
-function onFullscreenChange() {
-  const on = !!stage.value && document.fullscreenElement === stage.value
-  const was = nativeFs.value
-  nativeFs.value = on
-  // After the browser has restored its own focus.
-  if (was && !on) setTimeout(() => fsButton.value?.focus())
-}
+const { isFullscreen, pseudoFs, enterFullscreen, exitFullscreen, toggleFullscreen } = useViewerFullscreen(stage, fsButton)
 watch(isFullscreen, (on) => {
   scene?.setFullscreen(on)
   emit('fullscreen', on)
 })
-/** Esc: browsers leave native fullscreen themselves (the key isn't delivered); this covers the fallback and
- * environments that do deliver it. */
-function onDocKey(e: KeyboardEvent) {
-  if (e.key === 'Escape' && isFullscreen.value) exitFullscreen()
-}
 
 // ---- keyboard ----------------------------------------------------------------------------------------------
 function keyInteraction(kind: InteractionKind) {
@@ -321,8 +285,6 @@ onMounted(() => {
   reduced.value = motionQuery.matches
   motionQuery.addEventListener('change', onMotion)
   if (reduced.value && autoRotate.value) autoRotate.value = false
-  document.addEventListener('fullscreenchange', onFullscreenChange)
-  document.addEventListener('keydown', onDocKey)
   if (!('IntersectionObserver' in window)) return void start()
   io = new IntersectionObserver(
     (entries) => {
@@ -341,10 +303,6 @@ onBeforeUnmount(() => {
   abort?.abort()
   clearTimeout(recentTimer)
   motionQuery?.removeEventListener('change', onMotion)
-  document.removeEventListener('fullscreenchange', onFullscreenChange)
-  document.removeEventListener('keydown', onDocKey)
-  if (pseudoFs.value) document.documentElement.style.overflow = ''
-  if (document.fullscreenElement && document.fullscreenElement === stage.value) document.exitFullscreen().catch(() => {})
   scene?.dispose()
   scene = null
 })
@@ -357,17 +315,17 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
 <template>
   <figure
     ref="root"
-    :class="['stv-stl', `stv-stl--${variant}`, `is-${status}`, { 'has-caption': caption && variant === 'full' }]"
+    :class="['stv-viewer stv-stl', `stv-stl--${variant}`, `is-${status}`, { 'has-caption': caption && variant === 'full' }]"
   >
     <div
       ref="stage"
-      :class="['stv-stl__stage', { 'is-fullscreen': isFullscreen, 'is-pseudo-fullscreen': pseudoFs }]"
+      :class="['stv-viewer__stage stv-stl__stage', { 'is-fullscreen': isFullscreen, 'is-pseudo-fullscreen': pseudoFs }]"
       :style="stageStyle"
       @keydown="onKey"
     >
       <div
         ref="focusEl"
-        class="stv-stl__focus"
+        class="stv-viewer__focus stv-stl__focus"
         role="img"
         :aria-label="stageLabel"
         :aria-describedby="status === 'ready' ? helpId : undefined"
@@ -377,31 +335,31 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
       <span :id="helpId" class="stv-visually-hidden">{{ L.stageHelp }}</span>
 
       <!-- Hint (top left) until the first interaction; the readout replaces it while interacting. -->
-      <p v-if="showHint && (variant === 'full' || isFullscreen)" class="stv-stl__hint text-ui-nav" aria-hidden="true">
-        <span class="stv-stl__hint-set stv-stl__hint-set--pointer">
-          <span class="stv-stl__pair"><span class="stv-stl__key">( {{ L.drag }} )</span> {{ L.orbit }}</span>
-          <span class="stv-stl__pair"><span class="stv-stl__key">( {{ L.scroll }} )</span> {{ L.zoom }}</span>
-          <span class="stv-stl__pair"><span class="stv-stl__key">( {{ L.rightDrag }} )</span> {{ L.pan }}</span>
+      <p v-if="showHint && (variant === 'full' || isFullscreen)" class="stv-viewer__hint stv-stl__hint text-ui-nav" aria-hidden="true">
+        <span class="stv-viewer__hint-set stv-stl__hint-set stv-viewer__hint-set--pointer stv-stl__hint-set--pointer">
+          <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( {{ L.drag }} )</span> {{ L.orbit }}</span>
+          <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( {{ L.scroll }} )</span> {{ L.zoom }}</span>
+          <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( {{ L.rightDrag }} )</span> {{ L.pan }}</span>
         </span>
-        <span class="stv-stl__hint-set stv-stl__hint-set--touch">
-          <span class="stv-stl__pair"><span class="stv-stl__key">( {{ L.swipe }} )</span> {{ L.rotate }}</span>
-          <span class="stv-stl__pair"><span class="stv-stl__key">( {{ L.pinch }} )</span> {{ L.zoom }}</span>
+        <span class="stv-viewer__hint-set stv-stl__hint-set stv-viewer__hint-set--touch stv-stl__hint-set--touch">
+          <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( {{ L.swipe }} )</span> {{ L.rotate }}</span>
+          <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( {{ L.pinch }} )</span> {{ L.zoom }}</span>
         </span>
       </p>
       <p v-else-if="readoutKind && status === 'ready'" class="stv-stl__readout text-ui-nav" aria-hidden="true">
         <template v-if="readoutKind === 'orbit'">
           <span class="stv-stl__readout-title">{{ L.orbit }}</span>
-          <span><span class="stv-stl__key">{{ L.azimuth }}</span> <span class="stv-stl__val">{{ deg(view.azimuth) }}</span></span>
-          <span><span class="stv-stl__key">{{ L.elevation }}</span> <span class="stv-stl__val">{{ deg(view.elevation) }}</span></span>
-          <span><span class="stv-stl__key">{{ L.zoom }}</span> <span class="stv-stl__val">{{ zoomText }}</span></span>
+          <span><span class="stv-viewer__key stv-stl__key">{{ L.azimuth }}</span> <span class="stv-stl__val">{{ deg(view.azimuth) }}</span></span>
+          <span><span class="stv-viewer__key stv-stl__key">{{ L.elevation }}</span> <span class="stv-stl__val">{{ deg(view.elevation) }}</span></span>
+          <span><span class="stv-viewer__key stv-stl__key">{{ L.zoom }}</span> <span class="stv-stl__val">{{ zoomText }}</span></span>
         </template>
         <span v-else><span class="stv-stl__readout-title">{{ L.zoom }}</span> <span class="stv-stl__val">{{ zoomText }}</span></span>
       </p>
       <!-- Keyboard legend, bottom left, while the stage has keyboard focus (wide stages only). -->
-      <p v-if="status === 'ready'" class="stv-stl__keys text-ui-nav" aria-hidden="true">
-        <span class="stv-stl__pair"><span class="stv-stl__key">( ← → ↑ ↓ )</span> {{ L.orbit }}</span>
-        <span class="stv-stl__pair"><span class="stv-stl__key">( + − )</span> {{ L.zoom }}</span>
-        <span class="stv-stl__pair"><span class="stv-stl__key">( 0 )</span> {{ L.resetShort }}</span>
+      <p v-if="status === 'ready'" class="stv-viewer__keys stv-stl__keys text-ui-nav" aria-hidden="true">
+        <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( ← → ↑ ↓ )</span> {{ L.orbit }}</span>
+        <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( + − )</span> {{ L.zoom }}</span>
+        <span class="stv-viewer__pair stv-stl__pair"><span class="stv-viewer__key stv-stl__key">( 0 )</span> {{ L.resetShort }}</span>
       </p>
 
       <div v-if="status === 'idle' || status === 'loading'" class="stv-stl__overlay stv-stl__loading">
@@ -434,32 +392,28 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
         </p>
       </div>
 
-      <div v-if="status !== 'error'" class="stv-stl__toolbar" role="group" :aria-label="L.controls">
+      <div v-if="status !== 'error'" class="stv-viewer__toolbar stv-stl__toolbar" role="group" :aria-label="L.controls">
         <template v-if="!compactBar">
-          <button type="button" class="stv-stl__tool" :disabled="busy" :aria-label="L.reset" aria-keyshortcuts="R" @click="resetView">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.4 4.6a6 6 0 1 0 4.4-.3" /><path d="M7 1.9 9.4 4.4 6.9 6.9" /></svg>
-            <span class="stv-stl__tip" aria-hidden="true">{{ L.reset }} <kbd>R</kbd></span>
+          <button type="button" class="stv-viewer__tool stv-stl__tool" :disabled="busy" :aria-label="L.reset" aria-keyshortcuts="R" @click="resetView">
+            <ViewerIcon name="reset" />
+            <span class="stv-viewer__tip stv-stl__tip" aria-hidden="true">{{ L.reset }} <kbd>R</kbd></span>
           </button>
           <button
             type="button"
-            :class="['stv-stl__tool', { 'is-on': autoRotate }]"
+            :class="['stv-viewer__tool stv-stl__tool', { 'is-on': autoRotate }]"
             :disabled="busy"
             :aria-pressed="autoRotate"
             :aria-label="L.autoRotate"
             aria-keyshortcuts="A"
             @click="autoRotate = !autoRotate"
           >
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M10 2.8v8.4M7.4 4.2h5.2" />
-              <path d="M13.6 10.4c2 .5 3.4 1.3 3.4 2.3 0 1.6-3.1 2.8-7 2.8s-7-1.2-7-2.8c0-1 1.4-1.8 3.4-2.3" />
-              <path d="M11.2 13.6 13 15.5l-1.9 1.7" />
-            </svg>
-            <span class="stv-stl__tip" aria-hidden="true">{{ L.autoRotate }} <kbd>A</kbd></span>
+            <ViewerIcon name="autoRotate" />
+            <span class="stv-viewer__tip stv-stl__tip" aria-hidden="true">{{ L.autoRotate }} <kbd>A</kbd></span>
           </button>
-          <span class="stv-stl__segment">
+          <span class="stv-viewer__segment stv-stl__segment">
             <button
               type="button"
-              :class="['stv-stl__tool', 'stv-stl__tool--text', 'text-ui-button-s', { 'is-on': mode === 'solid' }]"
+              :class="['stv-viewer__tool stv-stl__tool', 'stv-viewer__tool--text stv-stl__tool--text', 'text-ui-button-s', { 'is-on': mode === 'solid' }]"
               :disabled="busy"
               :aria-pressed="mode === 'solid'"
               aria-keyshortcuts="W"
@@ -467,35 +421,34 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
             >{{ L.solid }}</button>
             <button
               type="button"
-              :class="['stv-stl__tool', 'stv-stl__tool--text', 'text-ui-button-s', { 'is-on': mode === 'wire' }]"
+              :class="['stv-viewer__tool stv-stl__tool', 'stv-viewer__tool--text stv-stl__tool--text', 'text-ui-button-s', { 'is-on': mode === 'wire' }]"
               :disabled="busy"
               :aria-pressed="mode === 'wire'"
               aria-keyshortcuts="W"
               @click="mode = 'wire'"
             >{{ L.wire }}</button>
-            <span class="stv-stl__tip" aria-hidden="true">{{ L.wireframe }} <kbd>W</kbd></span>
+            <span class="stv-viewer__tip stv-stl__tip" aria-hidden="true">{{ L.wireframe }} <kbd>W</kbd></span>
           </span>
         </template>
         <button
           ref="fsButton"
           type="button"
-          class="stv-stl__tool stv-stl__tool--last"
+          class="stv-viewer__tool stv-stl__tool stv-viewer__tool--last stv-stl__tool--last"
           :disabled="busy"
           :aria-pressed="isFullscreen"
           :aria-label="L.fullscreen"
           aria-keyshortcuts="F"
           @click="toggleFullscreen"
         >
-          <svg v-if="!isFullscreen" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" /></svg>
-          <svg v-else viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4" /></svg>
-          <span class="stv-stl__tip" aria-hidden="true">{{ isFullscreen ? L.exitFullscreen : L.fullscreen }} <kbd>F</kbd></span>
+          <ViewerIcon :name="isFullscreen ? 'exitFullscreen' : 'fullscreen'" />
+          <span class="stv-viewer__tip stv-stl__tip" aria-hidden="true">{{ isFullscreen ? L.exitFullscreen : L.fullscreen }} <kbd>F</kbd></span>
         </button>
       </div>
     </div>
 
-    <figcaption v-if="caption && variant === 'full'" class="stv-stl__caption">
-      <dl class="stv-stl__facts">
-        <div class="stv-stl__fact">
+    <figcaption v-if="caption && variant === 'full'" class="stv-viewer__caption stv-stl__caption">
+      <dl class="stv-viewer__facts stv-stl__facts">
+        <div class="stv-viewer__fact stv-stl__fact">
           <dt class="text-label-caps">{{ L.file }}</dt>
           <dd class="text-mono-value">
             <span class="stv-stl__value">{{ name }}</span>
@@ -503,7 +456,7 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
             <span v-else-if="fileBytes" class="stv-stl__extra stv-stl__extra--file">{{ formatMb(fileBytes, locale) }}</span>
           </dd>
         </div>
-        <div class="stv-stl__fact">
+        <div class="stv-viewer__fact stv-stl__fact">
           <dt class="text-label-caps">{{ L.size }}</dt>
           <dd class="text-mono-value">
             <template v-if="stats">
@@ -513,7 +466,7 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
             <span v-else class="stv-stl__value">—</span>
           </dd>
         </div>
-        <div class="stv-stl__fact">
+        <div class="stv-viewer__fact stv-stl__fact">
           <dt class="text-label-caps">{{ L.mesh }}</dt>
           <dd class="text-mono-value">
             <template v-if="stats">
@@ -529,66 +482,28 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
 </template>
 
 <style>
-/* Full: the stage and the caption row sit in an ink sheet (2 px lines, 1.5 on mobile), like a StvGrid. */
-.stv-stl {
-  --_inset: 20px;
-  box-sizing: border-box;
-  display: grid;
-  gap: var(--size-line);
-  min-width: 0;
-  margin: 0;
-  padding: var(--size-line);
-  background: var(--color-ink);
-  container: stv-stl / inline-size;
-}
-.stv-stl--compact {
+/* Stage, hints, toolbar and caption row are shared with StvPrintViewer: src/styles/viewer.css (.stv-viewer__*). */
+.stv-stl.stv-stl--compact {
   --_inset: 12px;
   height: 100%;
   padding: 0;
 }
 .stv-stl__stage {
-  position: relative;
   height: var(--stl-height, 600px);
-  overflow: hidden;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  container: stv-stl-stage / inline-size;
 }
 .stv-stl--compact .stv-stl__stage {
   height: 100%;
 }
 @media (max-width: 767.98px) {
-  .stv-stl {
-    --_inset: 12px;
-  }
   .stv-stl__stage {
     height: var(--stl-height, 340px);
   }
 }
 .stv-stl__stage.is-fullscreen {
-  --_inset: 20px;
-  width: 100%;
   height: 100%;
 }
 .stv-stl__stage.is-pseudo-fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  width: auto;
   height: auto;
-}
-
-/* The canvas host is the stage's one tab stop (role="img"); the focus ring is drawn inside, like a link cell. */
-.stv-stl__focus {
-  position: absolute;
-  inset: 0;
-}
-.stv-stl__focus:focus {
-  outline: none;
-}
-.stv-stl__focus:focus-visible {
-  outline: var(--border-focus) solid var(--color-state-focus-on-ink);
-  outline-offset: -4px;
 }
 .stv-stl__gl {
   display: block;
@@ -598,65 +513,26 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Hint, readout and keyboard legend: UI/Nav, keys and brackets grey, actions light. */
-.stv-stl__hint,
-.stv-stl__readout,
-.stv-stl__keys {
+/* Readout in the hint's place while interacting. */
+.stv-stl__readout {
   position: absolute;
+  top: var(--_inset);
+  left: var(--_inset);
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: 4px 16px;
   max-width: calc(100% - 2 * var(--_inset));
   margin: 0;
   color: var(--color-grey-300);
   pointer-events: none;
   white-space: nowrap;
 }
-.stv-stl__hint,
-.stv-stl__readout {
-  top: var(--_inset);
-  left: var(--_inset);
-}
-.stv-stl__readout {
-  gap: 4px 16px;
-}
-.stv-stl__hint-set {
-  display: contents;
-}
-.stv-stl__hint-set--touch {
-  display: none;
-}
-@media (hover: none) and (pointer: coarse) {
-  .stv-stl__hint-set--pointer {
-    display: none;
-  }
-  .stv-stl__hint-set--touch {
-    display: contents;
-  }
-}
-.stv-stl__key {
-  color: var(--color-grey-500);
-}
 .stv-stl__val {
   color: var(--color-paper);
 }
 .stv-stl__readout-title {
   color: var(--color-grey-300);
-}
-.stv-stl__keys {
-  bottom: var(--_inset);
-  left: var(--_inset);
-  display: none;
-}
-/* Only where it fits next to the toolbar. */
-@container stv-stl-stage (min-width: 680px) {
-  .stv-stl__focus:focus-visible ~ .stv-stl__keys {
-    display: flex;
-  }
-  .stv-stl__focus:focus-visible ~ .stv-stl__hint {
-    display: none;
-  }
 }
 
 /* Loading and error, centred on the stage. */
@@ -739,199 +615,20 @@ const stageStyle = computed(() => (props.height ? { '--stl-height': `${props.hei
   margin-left: 6px;
 }
 /* Narrow stage: Try again above Download file. */
-@container stv-stl-stage (max-width: 479.98px) {
+@container stv-viewer-stage (max-width: 479.98px) {
   .stv-stl__error-actions {
     flex-direction: column;
     gap: 16px;
   }
 }
 
-/* Toolbar: one strip bottom right, drawn like a tiny grid sheet: 44 px cells, 1.5 px rules on ink. */
-.stv-stl__toolbar {
-  position: absolute;
-  right: var(--_inset);
-  bottom: var(--_inset);
-  z-index: 3;
-  display: flex;
-  border: var(--border-tag) solid var(--color-line-on-ink);
-  background: var(--color-ink);
-}
-.stv-stl__segment {
-  position: relative;
-  display: flex;
-}
-.stv-stl__tool {
-  position: relative;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-right: var(--border-tag) solid var(--color-line-on-ink);
-  border-radius: var(--radius-none);
-  background: var(--color-ink);
-  color: var(--color-paper);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.stv-stl__tool--last {
-  border-right: 0;
-}
-.stv-stl__tool--text {
-  padding: 0 16px;
-  min-width: 72px;
-}
-.stv-stl__tool svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-}
-@media (hover: hover) and (pointer: fine) {
-  .stv-stl__tool:hover:not(:disabled) {
-    background: var(--color-state-hover-on-ink);
-  }
-}
-.stv-stl__tool.is-on,
-.stv-stl__tool.is-on:hover:not(:disabled) {
-  background: var(--color-paper);
-  color: var(--color-ink);
-}
-.stv-stl__tool:focus {
-  outline: none;
-}
-.stv-stl__tool:focus-visible {
-  z-index: 1;
-  outline: var(--border-focus) solid var(--color-state-focus-on-ink);
-  outline-offset: -4px;
-}
-.stv-stl__tool.is-on:focus-visible {
-  outline-color: var(--color-state-focus);
-}
-.stv-stl__tool:disabled {
-  color: var(--color-grey-500);
-  cursor: default;
-}
-.stv-stl__tool.is-on:disabled {
-  background: var(--color-ink);
-  color: var(--color-grey-500);
-}
-
-/* Tooltip: name + key on paper, above the control; on hover (fine pointers, after a short wait) and keyboard focus. */
-.stv-stl__tip {
-  position: absolute;
-  bottom: calc(100% + var(--border-tag) + 8px);
-  left: calc(-1 * var(--border-tag));
-  z-index: 2;
-  padding: 5px 8px;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-  visibility: hidden;
-}
-.stv-stl__tool--last .stv-stl__tip {
-  left: auto;
-  right: calc(-1 * var(--border-tag));
-}
-.stv-stl__tip kbd {
-  margin-left: 6px;
-  color: var(--color-grey-500);
-  font: inherit;
-  font-weight: 400;
-}
-@media (hover: hover) and (pointer: fine) {
-  .stv-stl__tool:hover:not(:disabled) > .stv-stl__tip,
-  .stv-stl__segment:hover:has(.stv-stl__tool:not(:disabled)) > .stv-stl__tip {
-    visibility: visible;
-    transition: visibility 0s 400ms;
-  }
-}
-.stv-stl__tool:focus-visible > .stv-stl__tip,
-.stv-stl__segment:has(.stv-stl__tool:focus-visible) > .stv-stl__tip {
-  visibility: visible;
-}
-/* One tooltip at a time: the hovered control's wins over the focused one's. */
-@media (hover: hover) and (pointer: fine) {
-  .stv-stl__toolbar:has(.stv-stl__tool:hover:not(:disabled)) .stv-stl__tool:focus-visible:not(:hover) > .stv-stl__tip,
-  .stv-stl__toolbar:has(.stv-stl__tool:hover:not(:disabled)) .stv-stl__segment:not(:hover):has(.stv-stl__tool:focus-visible) > .stv-stl__tip {
-    visibility: hidden;
-  }
-}
-
-/* Caption row: three paper cells in the sheet (file, bounding box, mesh). */
-.stv-stl__caption {
-  min-width: 0;
-}
-.stv-stl__facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--size-line);
-  margin: 0;
-}
-.stv-stl__fact {
-  min-width: 0;
-  padding: 24px var(--space-cell);
-  background: var(--color-paper);
-}
-.stv-stl__fact dt {
-  margin: 0 0 6px;
-  color: var(--color-grey-500);
-}
-.stv-stl__fact dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 12px;
-  margin: 0;
-  color: var(--color-ink);
-}
+/* Caption: the second, grey value of a cell; on a narrow viewer only the file size stays. */
 .stv-stl__extra {
   font-size: 13px;
   line-height: 20px;
   color: var(--color-grey-500);
 }
-
-/* Narrow (mobile, one column): one paper cell, label left and value right, hairlines between the rows. */
-@container stv-stl (max-width: 600px) {
-  .stv-stl__facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: 8px var(--space-cell);
-    background: var(--color-paper);
-  }
-  .stv-stl__fact {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    padding: 10px 0;
-  }
-  .stv-stl__fact + .stv-stl__fact {
-    border-top: var(--border-hairline) solid var(--color-grey-200);
-  }
-  .stv-stl__fact dt {
-    margin: 0;
-  }
-  .stv-stl__fact dd {
-    justify-content: flex-end;
-    gap: 0;
-    font-size: 13px;
-    line-height: 20px;
-    text-align: right;
-  }
+@container stv-viewer (max-width: 600px) {
   .stv-stl__extra {
     display: none;
   }
