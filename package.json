@@ -35,6 +35,7 @@
     "check:motion": "node scripts/motion-check.mjs http://localhost:6006",
     "screenshots:v2": "node scripts/v2-shots.mjs http://localhost:6006",
     "check:stl": "node scripts/stl-check.mjs http://localhost:6006",
+    "check:print": "node scripts/print-check.mjs http://localhost:6006",
     "check:router": "node scripts/router-check.mjs http://localhost:6006"
   },
   "peerDependencies": {

@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true })
 const components = [
   'stvnavbar', 'stvfooter', 'stvlabelvaluepair', 'stvtimelineentry', 'stvbullet', 'stveducation', 'stvicontile', 'stvcomment',
   'stvbadgelist', 'project-media-stvphoneframe', 'project-media-stvterminal', 'stvpager', 'stvcarousel',
-  'stvheader', 'stvstlviewer', 'stvstlcard', 'stvstlmedia',
+  'stvheader', 'stvstlviewer', 'stvstlcard', 'stvstlmedia', 'stvprintviewer',
   'stvsection', 'stvbreadcrumb', 'stvpagetitle', 'stvprocess', 'stvstatus', 'stvmediaband', 'stvctacell', 'stvdivider', 'stvskiplink',
 ]
 const index = await (await fetch(`${base}/index.json`)).json()

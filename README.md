@@ -19,12 +19,13 @@
 
 ## Highlights
 
-- **35 components** for a portfolio site, from `StvButton` to `StvCard`, `StvNavBar`, `StvCarousel`, the 3D `StvSTLViewer` and page building blocks such as `StvSection`, `StvPageTitle` and `StvMediaBand`.
+- **36 components** for a portfolio site, from `StvButton` to `StvCard`, `StvNavBar`, `StvCarousel`, the 3D `StvSTLViewer` and `StvPrintViewer` and page building blocks such as `StvSection`, `StvPageTitle` and `StvMediaBand`.
 - **Design tokens as CSS variables** with the same names as the FigCraft variables (`--color-ink`, `--space-cell`, `--type-h3` …), plus 21 text-style classes.
 - **Responsive by default.** Layout tokens switch at 768 px and display sizes scale fluidly. Nav and footer use container queries.
 - **Accessible.** Visible focus rings on keyboard use only, real links and buttons, ARIA where it is needed, and support for reduced motion. Playwright scripts check all of this.
 - **Motion that stays out of the way.** Short press and hover feedback, whole-card links, a nav panel reveal, a once-only scroll reveal (`vStvReveal`) and a greeting that changes its word (`StvAnimatedHeading`), all from shared motion tokens and off with reduced motion.
 - **3D models.** `StvSTLViewer` shows an STL file on an ink stage with a toolbar and a caption row; `StvSTLCard` is the compact card; `StvSTLMedia` is a model turning slowly as a card's media (a picture: no controls, poster until it is drawn and under reduced motion). three.js loads lazily, only when a viewer comes into view.
+- **Printed pieces.** `StvPrintViewer` shows a two-sided voucher or business card as an object to drag, turn over and swap, on the same stage. CSS 3D only, and the front shows without JavaScript.
 - **Censored state.** A `StvCard` can show a project that isn't public yet, and its content never reaches the DOM.
 - **Translatable.** Every built-in string is a prop with an English default.
 - **Router-aware links.** A `to` prop on the link components is routed with vue-router when the app has it (no page reload) and is a plain link otherwise; vue-router stays optional.
@@ -36,7 +37,7 @@
 | **Basics** | `StvButton` · `StvSlider` · `StvBadge` · `StvLink` · `StvBullet` · `StvBadgeList` · `StvStatus` · `StvDivider` · `StvAnimatedHeading` |
 | **Layout** | `StvGrid` · `StvGridCell` · `StvHeader` · `StvSection` · `StvCtaCell` |
 | **Page** | `StvNavBar` · `StvFooter` · `StvPager` · `StvSkipLink` · `StvBreadcrumb` · `StvPageTitle` |
-| **Projects** | `StvCard` · `StvPhoneFrame` · `StvCarousel` · `StvTerminal` · `StvSTLViewer` · `StvSTLCard` · `StvSTLMedia` · `StvMediaBand` · `StvProcess` · `StvProcessStep` |
+| **Projects** | `StvCard` · `StvPhoneFrame` · `StvCarousel` · `StvTerminal` · `StvSTLViewer` · `StvSTLCard` · `StvSTLMedia` · `StvPrintViewer` · `StvMediaBand` · `StvProcess` · `StvProcessStep` |
 | **CV** | `StvTimelineEntry` · `StvEducation` · `StvIconTile` · `StvComment` · `StvLabelValuePair` |
 
 Each one has stories in Storybook: a playground, every state, a mobile view and docs with all props.
@@ -118,6 +119,18 @@ Turning model as card media: the still render is the poster (shown until the fir
 </StvCard>
 ```
 
+Printed piece: both sides as images in the piece's proportions, sizes in mm (pieces are shown to the same scale). Made for one or two pieces; one has no tabs. `frontAlt` / `backAlt` describe the sides, `facts` replaces the caption cells.
+
+```vue
+<StvPrintViewer
+  v-model:active="active" v-model:side="side"
+  :items="[
+    { name: 'Voucher', front: '/print/voucher-front.png', back: '/print/voucher-back.png', width: 148, height: 105 },
+    { name: 'Card', front: '/print/card-front.png', back: '/print/card-back.png', width: 85, height: 55 },
+  ]"
+/>
+```
+
 Scroll reveal: register the exported `vStvReveal` directive and use `v-stv-reveal` on an element, or `v-stv-reveal="':scope > *'"` to stagger its children. `<StvGrid reveal>` reveals a sheet's items (`stvSheetItems`: its cells, the cells of subgrid rows, media bands and carousels), and `StvSection` does it for its header and sheet.
 
 Page building blocks:
@@ -172,6 +185,7 @@ Run these against a running Storybook. They use Playwright; set `CHROMIUM_PATH` 
 | `npm run check:censored` | Censored cards leak no title, text, links or media into the DOM or the accessibility tree |
 | `npm run check:motion` | Press scale, hover nudges, nav reveal, whole-card link, scroll reveal, reduced motion and touch; StvSTLMedia fade-in, turning, paused off-screen and in a hidden tab; StvAnimatedHeading word changes, no layout shift (every frame, CLS), stable accessible text, paused off-screen and in a hidden tab, still under reduced motion |
 | `npm run check:stl` | STL viewer: lazy three.js, loaded / loading / error / no-WebGL states, keyboard and focus, reduced motion, touch (vertical swipe scrolls the page, horizontal orbits, pinch zooms); StvSTLMedia lazy loading, no layout shift, not interactive, poster on error / no WebGL / reduced motion; writes screenshots next to the FigCraft exports |
+| `npm run check:print` | Print viewer: keyboard and focus, tooltips, drag, throw and click, tabs, auto-rotate, no frames while idle, fullscreen, v-model, reduced motion, touch (vertical swipe scrolls the page, horizontal turns) |
 | `npm run check:router` | `to` links with a router (push, anchors, modifier clicks, nav `switch` before the route), StvCtaCell fill span and band, breadcrumb nudge and focus, skip link, media band ratio columns, process arrows |
 | `npm run screenshots:v2` | "All states" of the V2 and building-block components at 1440 and 390 px, with an overflow check |
 | `npm run screenshots` | Every story at 1440 and 390 px |

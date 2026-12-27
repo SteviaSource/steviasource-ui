@@ -266,3 +266,21 @@ so screen readers get one stable `label` and the words are aria-hidden (no live 
 Pauses off-screen (IntersectionObserver) and in a hidden tab, and holds a full interval when it comes back. Reduced
 motion and `paused`: only the first word, still. Checked by `npm run check:motion`; frames in
 `docs/screenshots/motion/heading-5x-*.png`.
+
+## 11. Print viewer (StvPrintViewer)
+
+A printed piece handled like an object, so movement is physics and direct manipulation, not keyframes.
+
+| Element | Motion | Why |
+| --- | --- | --- |
+| Every axis (angle, tilt, lean, place) | One critically damped spring, about 0.5 s, no overshoot; a new target takes over the current speed | Every movement can be interrupted; paper does not bounce |
+| Drag | 1:1, 0.45° per pixel; tilt 0.25° per pixel, giving way softly beyond 28° up and 22° down | Direct manipulation; a soft stop instead of a wall |
+| Release | A throw keeps its speed and settles on the nearest side at −24° / 5°; none after holding still | The piece always ends readable |
+| Turn over | Half a turn, always the same way round | Front and back stay one object |
+| Mouse | Leans the active piece by up to 7° | Shows that it can be picked up |
+| Auto-rotate | 26° per second, off by default, stops at the first touch, paused off-screen | Calm; reduced motion switches it off |
+| Light | A shade and a soft spot on the paper and a contact shadow follow the angle | Depth without a 3D library |
+
+Performance: transform and opacity only; frames run only while a spring moves. Reduced motion: no leaning, no
+auto-rotate, no spring. Touch inline: `touch-action: pan-y`, a vertical swipe scrolls the page and never counts as a tap.
+Checked by `npm run check:print`.
